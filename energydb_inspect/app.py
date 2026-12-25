@@ -47,7 +47,10 @@ class SessionAuthMiddleware:
         if not path.startswith("/api/"):
             return await self.app(scope, receive, send)
 
-        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        headers = {
+            k.decode("latin-1").lower(): v.decode("latin-1")
+            for k, v in scope.get("headers", [])
+        }
         session_id = headers.get("x-edb-session", "")
         token = headers.get("x-edb-token", "")
         if not session_id or not token:
@@ -59,7 +62,9 @@ class SessionAuthMiddleware:
         try:
             creds = await db.resolve_session(session_id, token)
         except db.SessionAuthError:
-            resp = JSONResponse({"detail": "invalid or expired session"}, status_code=401)
+            resp = JSONResponse(
+                {"detail": "invalid or expired session"}, status_code=401
+            )
             return await resp(scope, receive, send)
         except Exception:
             resp = JSONResponse(
